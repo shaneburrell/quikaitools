@@ -26,6 +26,16 @@ var LlamaBinaryCandidates = []string{
 	"llama-completion",
 }
 
+const maxSubprocessErrTail = 512
+
+func subprocessErrTail(s string) string {
+	s = strings.TrimSpace(s)
+	if len(s) <= maxSubprocessErrTail {
+		return s
+	}
+	return s[len(s)-maxSubprocessErrTail:]
+}
+
 // LookLlama returns the first llama.cpp binary found.
 func LookLlama() (string, error) {
 	if env := strings.TrimSpace(os.Getenv("QUIKAITOOLS_LLAMA")); env != "" {
@@ -138,7 +148,7 @@ func GenerateGGUF(opt GenerateGGUFOptions) (string, error) {
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 			return "", fmt.Errorf("infer: llama.cpp timed out after %s", timeout)
 		}
-		return "", fmt.Errorf("llama.cpp: %w\n%s", err, strings.TrimSpace(stderr.String()))
+		return "", fmt.Errorf("llama.cpp: %w\n%s", err, subprocessErrTail(stderr.String()))
 	}
 	out := strings.TrimSpace(stdout.String())
 	if out == "" {

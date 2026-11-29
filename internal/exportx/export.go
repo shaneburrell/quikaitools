@@ -14,6 +14,16 @@ import (
 )
 
 // defaultModelfile is used when no template path is given (or the path is unreadable).
+const maxSubprocessErrTail = 512
+
+func subprocessErrTail(b []byte) string {
+	s := strings.TrimSpace(string(b))
+	if len(s) <= maxSubprocessErrTail {
+		return s
+	}
+	return s[len(s)-maxSubprocessErrTail:]
+}
+
 const defaultModelfile = `FROM {{gguf}}
 PARAMETER temperature 0.7
 PARAMETER stop "<|im_end|>"
@@ -143,7 +153,7 @@ func ConvertGGUF(modelDir, outGGUF, quant string) (skipped string, err error) {
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		cleanup()
-		return "", fmt.Errorf("convert: %w\n%s", err, string(out))
+		return "", fmt.Errorf("convert: %w\n%s", err, subprocessErrTail(out))
 	}
 	if quantize == "" {
 		if err := os.Rename(tmpF16, tmpQ); err != nil {
@@ -161,7 +171,7 @@ func ConvertGGUF(modelDir, outGGUF, quant string) (skipped string, err error) {
 	_ = os.Remove(tmpF16)
 	if err != nil {
 		cleanup()
-		return "", fmt.Errorf("quantize: %w\n%s", err, string(out))
+		return "", fmt.Errorf("quantize: %w\n%s", err, subprocessErrTail(out))
 	}
 	if err := os.Rename(tmpQ, outGGUF); err != nil {
 		cleanup()
