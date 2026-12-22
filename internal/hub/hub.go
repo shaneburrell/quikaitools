@@ -245,7 +245,7 @@ func (c *Client) downloadOnce(url, dest string) (retry bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	req.Header.Set("User-Agent", "quikaitools/0.5.1")
+	req.Header.Set("User-Agent", "quikaitools/0.5.2")
 	if tok := hubToken(); tok != "" {
 		req.Header.Set("Authorization", "Bearer "+tok)
 	}

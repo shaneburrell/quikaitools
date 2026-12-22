@@ -23,7 +23,7 @@ import (
 	"github.com/shaneburrell/quikaitools/internal/zoo"
 )
 
-const Version = "0.5.1"
+const Version = "0.5.2"
 
 func outf(w io.Writer, format string, a ...any) {
 	_, _ = fmt.Fprintf(w, format, a...)

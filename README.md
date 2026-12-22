@@ -209,6 +209,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **v0.5.1** — Go 1.27.1 toolchain; maintained `go.yaml.in/yaml/v3`; current SHA-pinned GitHub Actions. QLoRA merge uses dequantized weights; Hub pull requires real ONNX/GGUF weights; `--resume` keeps checkpoint rank/LR; generate no longer panics on empty context; joint BPE for `--mask-prompt`; LoadDir tensor-size checks; safetensors scalar `shape: []`; empty Whisper-mel and zero-rate WAV error instead of lying or panicking.
 
+**v0.5.2** — Go 1.27.5; `go.yaml.in/yaml/v3` v3.0.6; CI golangci-lint v2.16.0. WAV decode accepts a `data` chunk before `fmt`; vision preprocess rejects empty images; GPT-2 `LoadDir` rejects non-positive `n_embd` / `n_head` / `n_layer`.
+
 **Next**
 
 - Real ONNX via Hugot/ORT; DPO
