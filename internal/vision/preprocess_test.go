@@ -8,6 +8,20 @@ import (
 	"testing"
 )
 
+func TestPreprocessRejectsEmptyBounds(t *testing.T) {
+	for _, r := range []image.Rectangle{
+		image.Rect(0, 0, 0, 0),
+		image.Rect(0, 0, 0, 8),
+		image.Rect(0, 0, 8, 0),
+	} {
+		img := image.NewRGBA(r)
+		ten := Preprocess(img, 16)
+		if ten.H != 0 || ten.W != 0 || len(ten.Data) != 0 {
+			t.Fatalf("bounds %v: got %+v", r, ten)
+		}
+	}
+}
+
 func TestPreprocessSolid(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "red.png")

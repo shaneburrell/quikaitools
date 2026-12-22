@@ -60,7 +60,7 @@ func LoadDir(dir string) (*Model, error) {
 	if cfg.LayerNormEps == 0 {
 		cfg.LayerNormEps = 1e-5
 	}
-	if cfg.NEmbd == 0 || cfg.NHead == 0 || cfg.NLayer == 0 || cfg.NPositions <= 0 || cfg.VocabSize <= 0 {
+	if cfg.NEmbd <= 0 || cfg.NHead <= 0 || cfg.NLayer <= 0 || cfg.NPositions <= 0 || cfg.VocabSize <= 0 {
 		return nil, fmt.Errorf("gpt2: incomplete config")
 	}
 	if cfg.NEmbd%cfg.NHead != 0 {

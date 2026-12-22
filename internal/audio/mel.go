@@ -31,6 +31,8 @@ func LoadWAVMono16(path string) (samples []float32, rate int, err error) {
 	}
 	i := 12
 	var channels, bits, format int
+	var data []byte
+	var sawFmt, sawData bool
 	for i+8 <= len(b) {
 		id := string(b[i : i+4])
 		sz, ok := u32ToInt(binary.LittleEndian.Uint32(b[i+4 : i+8]))
@@ -55,26 +57,36 @@ func LoadWAVMono16(path string) (samples []float32, rate int, err error) {
 			}
 			rate = rate64
 			bits = int(binary.LittleEndian.Uint16(b[i+14 : i+16]))
+			sawFmt = true
 		case "data":
-			pcm, err := decodeWAVData(b[i:i+sz], format, bits)
-			if err != nil {
-				return nil, 0, err
+			if !sawData {
+				data = b[i : i+sz]
+				sawData = true
 			}
-			samples, err = downmixMono(pcm, channels)
-			if err != nil {
-				return nil, 0, err
-			}
-			if rate <= 0 {
-				return nil, 0, fmt.Errorf("audio: invalid sample rate %d", rate)
-			}
-			return samples, rate, nil
 		}
 		i += sz
 		if sz%2 == 1 {
 			i++
 		}
 	}
-	return nil, 0, fmt.Errorf("audio: no data chunk")
+	if !sawFmt {
+		return nil, 0, fmt.Errorf("audio: no fmt chunk")
+	}
+	if !sawData {
+		return nil, 0, fmt.Errorf("audio: no data chunk")
+	}
+	pcm, err := decodeWAVData(data, format, bits)
+	if err != nil {
+		return nil, 0, err
+	}
+	samples, err = downmixMono(pcm, channels)
+	if err != nil {
+		return nil, 0, err
+	}
+	if rate <= 0 {
+		return nil, 0, fmt.Errorf("audio: invalid sample rate %d", rate)
+	}
+	return samples, rate, nil
 }
 
 func decodeWAVData(raw []byte, format, bits int) ([]float32, error) {

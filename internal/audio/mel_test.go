@@ -198,6 +198,56 @@ func TestFloat32WAVRoundTrip(t *testing.T) {
 	}
 }
 
+func TestLoadWAVDataBeforeFmt(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "data-first.wav")
+	pcm := make([]byte, 8)
+	binary.LittleEndian.PutUint16(pcm[2:4], int16ToUint16(1000))
+	fmtChunk := make([]byte, 16)
+	binary.LittleEndian.PutUint16(fmtChunk[0:2], 1)
+	binary.LittleEndian.PutUint16(fmtChunk[2:4], 1)
+	binary.LittleEndian.PutUint32(fmtChunk[4:8], 16000)
+	binary.LittleEndian.PutUint32(fmtChunk[8:12], 32000)
+	binary.LittleEndian.PutUint16(fmtChunk[12:14], 2)
+	binary.LittleEndian.PutUint16(fmtChunk[14:16], 16)
+	wav := wavWithChunks([][2][]byte{
+		{[]byte("data"), pcm},
+		{[]byte("fmt "), fmtChunk},
+	})
+	if err := os.WriteFile(path, wav, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	samples, rate, err := LoadWAVMono16(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rate != 16000 || len(samples) != 4 {
+		t.Fatalf("rate=%d len=%d", rate, len(samples))
+	}
+	if abs32(samples[1]-1000.0/32768) > 1e-6 {
+		t.Fatalf("sample[1]=%g", samples[1])
+	}
+}
+
+func wavWithChunks(chunks [][2][]byte) []byte {
+	body := []byte("WAVE")
+	for _, c := range chunks {
+		id, data := c[0], c[1]
+		hdr := make([]byte, 8)
+		copy(hdr[0:4], id)
+		binary.LittleEndian.PutUint32(hdr[4:8], uint32(len(data)))
+		body = append(body, hdr...)
+		body = append(body, data...)
+		if len(data)%2 == 1 {
+			body = append(body, 0)
+		}
+	}
+	out := make([]byte, 8, 8+len(body))
+	copy(out[0:4], "RIFF")
+	binary.LittleEndian.PutUint32(out[4:8], uint32(len(body)))
+	return append(out, body...)
+}
+
 func TestLoadWAVUnsupportedFormat(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "bad.wav")
