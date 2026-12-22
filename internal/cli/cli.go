@@ -416,12 +416,19 @@ func cmdPull(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+func firstArg(args []string) (string, bool) {
+	if len(args) > 0 {
+		return args[0], true
+	}
+	return "", false
+}
+
 func cmdTrain(args []string, stdout, stderr io.Writer) int {
-	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
+	recipe, ok := firstArg(args)
+	if !ok || recipe == "-h" || recipe == "--help" {
 		outln(stdout, "quikaitools train lora|qlora --model DIR --data FILE [--steps N] [--rank R] [--lr F] [--out DIR] [--accum N] [--resume DIR] [--profile KIND] [--eval-every N] [--smoke] [--seq N] [--seed N] [--mask-prompt]")
 		return 0
 	}
-	recipe := args[0]
 	if recipe != "lora" && recipe != "qlora" {
 		outf(stderr, "unknown train recipe %q (want lora|qlora)\n", recipe)
 		return 2

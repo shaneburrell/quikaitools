@@ -87,6 +87,10 @@ func LoadAndPreprocessOpts(path string, o Options) (*Tensor, error) {
 	if err != nil {
 		return nil, fmt.Errorf("vision: decode: %w", err)
 	}
+	b := img.Bounds()
+	if b.Dx() <= 0 || b.Dy() <= 0 {
+		return nil, fmt.Errorf("vision: empty image")
+	}
 	t := preprocess(img, o)
 	return &t, nil
 }
@@ -119,6 +123,9 @@ func preprocess(img image.Image, o Options) Tensor {
 	size := o.Size
 	if size < 0 {
 		size = 0
+	}
+	if w <= 0 || h <= 0 {
+		return Tensor{}
 	}
 	// scale so min side == size
 	scale := float64(size) / float64(min(w, h))
